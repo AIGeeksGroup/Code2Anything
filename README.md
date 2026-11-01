@@ -1,7 +1,5 @@
 # Code2Anything: Agent Harness and World Model Co-Evolution
 
----
-
 ## Table of Contents
 
 - [Overview](#overview)
