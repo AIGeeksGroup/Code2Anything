@@ -1,12 +1,16 @@
 # Code2Anything: Agent Harness and World Model Co-Evolution
 
-**Ziyang Xu**<sup>1,∗</sup> · **Wei Wu**<sup>1,∗</sup> · **Zeyu Zhang**<sup>1,∗†</sup> · **Radu Timofte**<sup>2</sup> · **Hao Tang**<sup>1,‡</sup>
+This is the official repository for the paper:
 
-<sup>1</sup> School of Computer Science, Peking University, Beijing 100871, China<br>
-<sup>2</sup> Computer Vision Lab, University of Würzburg, 97070 Würzburg, Germany
-
-<sup>∗</sup> Equal contribution · <sup>†</sup> Project lead · <sup>‡</sup> Corresponding author
-
+> Code2Anything: Agent Harness and World Model Co-Evolution
+>
+> Ziyang Xu<sup>1,∗</sup> · Wei Wu<sup>1,∗</sup> · Zeyu Zhang<sup>1,∗†</sup> · Radu Timofte<sup>2</sup> · Hao Tang<sup>1,‡</sup>
+>
+> <sup>1</sup>School of Computer Science, Peking University &nbsp; <sup>2</sup>Computer Vision Lab, University of Würzburg
+> 
+> <sup>∗</sup> Equal contribution · <sup>†</sup> Project lead · <sup>‡</sup> Corresponding author
+>
+> ### [Paper]() | [Website](https://aigeeksgroup.github.io/Code2Anything)
 
 ![How a robot uses a failed attempt to open a drawer to revise its world model and agent harness](https://github.com/user-attachments/assets/1d6b4d60-28cb-4c33-9d93-7c87dbdb63cf)
 
