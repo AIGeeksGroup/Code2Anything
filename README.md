@@ -5,7 +5,7 @@
 <sup>1</sup> School of Computer Science, Peking University, Beijing 100871, China<br>
 <sup>2</sup> Computer Vision Lab, University of Würzburg, 97070 Würzburg, Germany
 
-<sup>∗</sup> Equal contribution · <sup>†</sup> Project lead · <sup>‡</sup> Corresponding author [bjdxtanghao@gmail.com](mailto:bjdxtanghao@gmail.com)
+<sup>∗</sup> Equal contribution · <sup>†</sup> Project lead · <sup>‡</sup> Corresponding author
 
 
 ![How a robot uses a failed attempt to open a drawer to revise its world model and agent harness](https://github.com/user-attachments/assets/1d6b4d60-28cb-4c33-9d93-7c87dbdb63cf)
