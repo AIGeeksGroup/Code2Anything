@@ -1,18 +1,24 @@
 # Code2Anything: Agent Harness and World Model Co-Evolution
 
+**Ziyang Xu**<sup>1,∗</sup> · **Wei Wu**<sup>1,∗</sup> · **Zeyu Zhang**<sup>1,∗†</sup> · **Radu Timofte**<sup>2</sup> · **Hao Tang**<sup>1,‡</sup>
+
+<sup>1</sup> School of Computer Science, Peking University, Beijing 100871, China<br>
+<sup>2</sup> Computer Vision Lab, University of Würzburg, 97070 Würzburg, Germany
+
+<sup>∗</sup> Equal contribution · <sup>†</sup> Project lead · <sup>‡</sup> Corresponding author [bjdxtanghao@gmail.com](mailto:bjdxtanghao@gmail.com)
+
+
+![How a robot uses a failed attempt to open a drawer to revise its world model and agent harness](./assets/figures/fig01-overview.png)
+
 ## Table of Contents
 
 - [Overview](#overview)
 - [Taxonomy](#taxonomy)
-- [Comprehensive Method Comparison](#comprehensive-method-comparison)
+- [Method Comparison](#method-comparison)
+  - [Code-Driven World Modeling](#code-driven-world-modeling)
+  - [Agent Harnesses and Interaction](#agent-harnesses-and-interaction)
+  - [Self-Improvement and Co-Evolution](#self-improvement-and-co-evolution)
 - [Methods by Category](#methods-by-category)
-  - [Programmatic Dynamics and Planning](#programmatic-dynamics-and-planning)
-  - [Persistent and Generative Worlds](#persistent-and-generative-worlds)
-  - [Code-Based GUI World Models](#code-based-gui-world-models)
-  - [Executable 3D and 4D World Construction](#executable-3d-and-4d-world-construction)
-  - [Playable Worlds and Game Generation](#playable-worlds-and-game-generation)
-  - [World Action Models with Code](#world-action-models-with-code)
-  - [Agent Interfaces and Reusable Skills](#agent-interfaces-and-reusable-skills)
 - [Datasets](#datasets)
 - [Benchmarks](#benchmarks)
 - [Related Surveys](#related-surveys)
@@ -23,323 +29,293 @@
 
 ## Overview
 
-**Collection: 42 unique papers — 32 verified conference/journal publications and 10 preprints.** Sources shared by methods, datasets, and benchmarks are counted once.
+**Code2Anything** surveys how agents use code to model a world, act in it and learn from the results. A world model predicts what an action will change. The agent harness decides which tools to call, what to observe and how to check the outcome. When a prediction fails, the agent can revise the model, the harness or both.
 
-Code provides an explicit interface for representing how a world is structured, how it changes, and how an agent can interact with it. This literature includes constructing symbolic action models, learning transition programs from experience, constructing executable environments, maintaining persistent state alongside visual generation, and coupling world prediction to programmatic action.
+| Research area | Core question | Starting points |
+| --- | --- | --- |
+| [Code-Driven World Modeling](#code-driven-world-modeling) | How can programs predict state changes and build interactive environments? | [WorldCoder](https://doi.org/10.52202/079017-2243) · [Code2Worlds](https://proceedings.mlr.press/v306/zhang26gk.html) · [Code2Games](https://arxiv.org/abs/2610.05033) |
+| [Agent Harnesses and Interaction](#agent-harnesses-and-interaction) | How does an agent execute a plan, check the result and recover from errors? | [CodeAct](https://proceedings.mlr.press/v235/wang24h.html) · [Voyager](https://openreview.net/forum?id=ehfRiF0R3a) · [RegenHarness](https://arxiv.org/abs/2609.27612) |
+| [Self-Improvement and Co-Evolution](#self-improvement-and-co-evolution) | Which changes to the model or harness help on the next task? | [CoMAP](https://doi.org/10.18653/2026.emnlp-main.1200) · [Self-Harness](https://arxiv.org/abs/2606.09498) · [Code2RSI](https://arxiv.org/abs/2611.40749) |
 
-Representative starting points include [Code2Worlds](https://proceedings.mlr.press/v306/zhang26gk.html), [Code2Worlds-2](https://arxiv.org/abs/2610.17651), [Code2Games](https://arxiv.org/abs/2610.05033), [Code World Model](https://arxiv.org/abs/2608.25927), [Agentic World Action Models](https://arxiv.org/abs/2610.30136), and the [4DCodeBench](https://arxiv.org/abs/2610.03715) benchmark. The collection follows their connections to earlier methods, neighboring formulations, agent mechanisms, data, and evaluation.
-
-| Research area | Role of code | Main questions |
-|---|---|---|
-| World modeling | Transition rules, belief states, mechanisms, and persistent state | What changes after an action, and what can be predicted or planned? |
-| World construction | Asset, scene, simulation, and game programs | How can observations or instructions become runnable environments? |
-| World-action integration | Programmatic plans and reusable control routines | How does prediction guide action and skill execution? |
-| Agent mechanisms | Tool actions, policies, repairs, rewards, and skill memory | How are world-interacting programs executed, improved, and reused? |
-
-A learned dynamics model, a constructed simulator, and a robot policy serve different purposes; their roles are identified in the categories and comparison table. Agent-interface and skill papers provide background for world interaction.
-
----
+![Representative work on code-driven world models, agent harnesses and their improvement across interactions](./assets/figures/fig02-research-landscape.png)
 
 ## Taxonomy
 
-```text
-Code2Anything
-├── Programmatic Dynamics and Planning
-│   ├── Symbolic action models and transition program synthesis
-│   ├── Stochastic and compositional dynamics
-│   └── Belief states, physical mechanisms, and planning
-├── Persistent and Generative Worlds
-│   ├── Executable world state and rules
-│   └── State-conditioned rendering and video generation
-├── Code-Based GUI World Models
-│   └── Action-conditioned prediction through renderable code
-├── Executable 3D and 4D World Construction
-│   ├── Procedural assets and scenes
-│   ├── Inverse graphics and scene editing
-│   └── Dynamics and simulator-ready environments
-├── Playable Worlds and Game Generation
-├── World Action Models with Code
-└── Agent Interfaces and Reusable Skills
-    └── Code actions, policy programs, repair, and skill reuse
-```
+<pre>Code2Anything
+├── <a href="#code-driven-world-modeling">Code-Driven World Modeling</a>
+│   ├── <a href="#programmatic-dynamics-and-planning">Programmatic Dynamics and Planning</a> (9)
+│   ├── <a href="#persistent-and-generative-worlds">Persistent and Generative Worlds</a> (3)
+│   ├── <a href="#code-based-gui-world-models">Code-Based GUI World Models</a> (2)
+│   ├── <a href="#executable-3d-and-4d-world-construction">Executable 3D and 4D World Construction</a> (4)
+│   └── <a href="#playable-worlds-and-game-generation">Playable Worlds and Game Generation</a> (2)
+├── <a href="#agent-harnesses-and-interaction">Agent Harnesses and Interaction</a>
+│   ├── <a href="#world-models-and-action-execution">World Models and Action Execution</a> (2)
+│   ├── <a href="#agent-interfaces-and-reusable-skills">Agent Interfaces and Reusable Skills</a> (10)
+│   └── <a href="#observation-verification-and-recovery">Observation, Verification and Recovery</a> (6)
+└── <a href="#self-improvement-and-co-evolution">Self-Improvement and Co-Evolution</a>
+    ├── <a href="#world-model-and-policy-improvement">World Model and Policy Improvement</a> (3)
+    ├── <a href="#harness-and-agent-revision">Harness and Agent Revision</a> (5)
+    └── <a href="#recursive-self-improvement">Recursive Self-Improvement</a> (2)</pre>
 
 ---
 
-## Comprehensive Method Comparison
+## Method Comparison
 
-Each method has one primary category. Years refer to the cited conference or journal version when verified, and otherwise to the first preprint release. Feedback descriptions distinguish generation, execution, and training where reported.
 
-32 methods and foundations, covering 2023–2026.
+### Code-Driven World Modeling
 
-| Method | Year | Venue | Category | Code / state representation | Runtime | Feedback / workflow | Sources |
-|---|---|---|---|---|---|---|---|
-| [OneLife](#paper-2510.12088) | 2026 | ICLR | Dynamics / planning | Probabilistic program laws | Probabilistic programs; Crafter-OO | Limited unguided exploration and law inference | [Paper](https://proceedings.iclr.cc/paper_files/paper/2026/hash/a24d08f2eecc6c96f4a0ad37a74ddeca-Abstract-Conference.html) |
-| [PoE-World](#paper-2505.10819) | 2025 | NeurIPS | Dynamics / planning | Products of programmatic dynamics experts | Programmatic models for Atari planning | Sparse observations and model-based planning | [Paper](https://proceedings.nips.cc/paper_files/paper/2025/hash/262dd62fd1bbb30d6a6b4d578f5e65ff-Abstract-Conference.html) |
-| [PSALM](#paper-2025.naacl-long.440) | 2025 | NAACL | Dynamics / planning | PDDL action semantics and beliefs over preconditions/effects | Symbolic planning and environment plan execution | State changes and execution errors update action-semantics memory; repeat planning and execution | [Paper](https://aclanthology.org/2025.naacl-long.440/) |
-| [TheoryCoder](#paper-2503.20124) | 2025 | TMLR | Dynamics / planning | Python dynamics grounded in hierarchical abstractions | Python transition model and bilevel planner | Observation-based synthesis and bilevel planning | [Paper](https://openreview.net/forum?id=m9V4JHLJrD) |
-| [GIF-MCTS](#paper-2405.15383) | 2024 | NeurIPS | Dynamics / planning | Python environment models | Python world models and RL environments | Generate-improve-fix tree search with trajectory feedback | [Paper](https://proceedings.neurips.cc/paper_files/paper/2024/hash/6f479ea488e0908ac8b1b37b27fd134c-Abstract.html) |
-| [WorldCoder](#paper-2402.12275) | 2024 | NeurIPS | Dynamics / planning | Python transition and reward models | Python world models | Observed transitions and optimistic planning constraints | [Paper](https://proceedings.neurips.cc/paper_files/paper/2024/hash/820c61a0cd419163ccbd2c33b268816e-Abstract-Conference.html) |
-| [LLM-DM](#paper-2305.14909) | 2023 | NeurIPS | Dynamics / planning | PDDL domain models with action preconditions and effects | PDDL validators and external symbolic planners, including Fast Downward | Validator and human corrections revise the domain model before planning | [Paper](https://papers.neurips.cc/paper_files/paper/2023/hash/f9f54762cbb4fe4dbffdd4f792c31221-Abstract-Conference.html) · [Code](https://github.com/GuanSuns/LLMs-Domain-Models) · [Project](https://guansuns.github.io/pages/llm-dm/) |
-| [CoDeR](#paper-2609.26458) | 2026 | arXiv preprint | Persistent worlds | World rules and dynamics | Executable world and video renderer | Coordinated world construction and visual realization | [Paper](https://arxiv.org/abs/2609.26458) |
-| [Programmable World Model](#paper-2609.10540) | 2026 | arXiv preprint | Persistent worlds | Entity states and transition rules | Lightweight world engine and video renderer | Engine updates and state-conditioned video generation | [Paper](https://arxiv.org/abs/2609.10540) |
-| [CWM](#paper-2608.25927) | 2026 | arXiv preprint | Persistent worlds | Persistent world-state evolution | World program and MiniMax-H3 renderer | Programmed state updates and proxy-conditioned rendering | [Paper](https://arxiv.org/abs/2608.25927) · [Code](https://github.com/buaacyw/code-world-model) |
-| [Code2World (GUI)](#paper-2602.09856) | 2026 | arXiv preprint | GUI world models | Action-conditioned next-screen HTML | Browser rendering of generated HTML | Visual revision during corpus construction; render-aware reinforcement learning | [Paper](https://arxiv.org/abs/2602.09856) · [Code](https://github.com/AMAP-ML/Code2World) · [Project](https://amap-ml.github.io/Code2World/) |
-| [Code2Worlds-2](#paper-2610.17651) | 2026 | arXiv preprint | World construction | Simulator-ready scenes and executable dynamics | MuJoCo; MJCF scene representation | Compile-simulate-critique-refine loop | [Paper](https://arxiv.org/abs/2610.17651) · [Code](https://github.com/AIGeeksGroup/Code2Worlds-2) |
-| [Code2Worlds](#paper-2602.11757) | 2026 | ICML | World construction | 4D scene and simulation code | Blender / Infinigen | PostProcess Agent and VLM-Motion Critic | [Paper](https://proceedings.mlr.press/v306/zhang26gk.html) · [Code](https://github.com/AIGeeksGroup/Code2Worlds) |
-| [SceneSmith](#paper-2602.09153) | 2026 | ICML | World construction | Scene, asset, and physical-property construction | Scene/asset pipeline and physics validation | Designer-critic-orchestrator workflow | [Paper](https://proceedings.mlr.press/v306/pfaff26a.html) |
-| [VIGA](#paper-2601.11109) | 2026 | ECCV | World construction | Editable graphics and document programs | Graphics and document rendering | Code-render-inspect loop and multimodal memory | [Paper](https://eccv.ecva.net/virtual/2026/poster/3599) |
-| [SceneMotifCoder](#paper-2408.02211) | 2025 | 3DV | World construction | Python-based DSL programs and reusable spatial meta-programs | Program execution, mesh retrieval, and geometry-aware arrangement optimization | Execution and arrangement-preservation checks refine learned programs; retrieve and instantiate them for new descriptions | [Paper](https://doi.org/10.1109/3DV66043.2025.00022) · [Code](https://github.com/3dlg-hcvc/smc) · [Project](https://3dlg-hcvc.github.io/smc/) |
-| [RoboGen](#paper-2311.01455) | 2024 | ICML | World construction | Simulation scene configurations, task decompositions, and reward programs | Genesis simulation with RL, motion planning, or trajectory optimization | Propose tasks and scenes, generate training supervision, then learn skills through simulation | [Paper](https://proceedings.mlr.press/v235/wang24cc.html) · [Code](https://github.com/Genesis-Embodied-AI/RoboGen) · [Project](https://robogen-ai.github.io/) |
-| [Holodeck](#paper-2312.09067) | 2024 | CVPR | World construction | Structured scene specifications and spatial placement constraints | AI2-THOR environment construction and constraint-based layout optimization | LLM proposes scene and placement constraints; optimizer resolves layouts; no autonomous render-code repair claimed | [Paper](https://openaccess.thecvf.com/content/CVPR2024/html/Yang_Holodeck_Language_Guided_Generation_of_3D_Embodied_AI_Environments_CVPR_2024_paper.html) |
-| [Infinigen Indoors](#paper-Raistrick_Infinigen_Indoors_Photorealistic_Indoor_Scenes_using_Procedural_Generation_CVPR_2024_paper.html) | 2024 | CVPR | World construction | Procedural indoor assets and a Python-API scene-constraint DSL | Blender plus a simulated-annealing layout solver; export to real-time simulators | Authored constraints guide layout optimization; no LLM agent or generated-code repair claimed | [Paper](https://openaccess.thecvf.com/content/CVPR2024/html/Raistrick_Infinigen_Indoors_Photorealistic_Indoor_Scenes_using_Procedural_Generation_CVPR_2024_paper.html) · [Project](https://infinigen.cs.princeton.edu/) |
-| [BlenderAlchemy](#paper-2404.17672) | 2024 | ECCV | World construction | Blender scene-editing programs | Blender | Visual candidate generation and state evaluation | [Paper](https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/12578_ECCV_2024_paper.php) · [Code](https://github.com/ianhuang0630/BlenderAlchemyOfficial) |
-| [SceneCraft](#paper-2403.01248) | 2024 | ICML | World construction | Scene graphs and Blender scripts | Blender | Render inspection and reusable library learning | [Paper](https://proceedings.mlr.press/v235/hu24g.html) |
-| [3D-GPT](#paper-2310.12945) | 2025 | 3DV | World construction | Procedural modeling and scene parameters | Blender and procedural generation tools | Task dispatch, conceptualization, and modeling agents | [Paper](https://openreview.net/forum?id=n04Dbq4Y8J) |
-| [Infinigen](#paper-Raistrick_Infinite_Photorealistic_Worlds_Using_Procedural_Generation_CVPR_2023_paper.html) | 2023 | CVPR | World construction | Authored procedural assets, mathematical rules, and node-graph-to-Python transpilation | Blender procedural geometry, materials, rendering, and annotation extraction | Randomized procedural rule execution; authored generator, without an LLM code-refinement loop | [Paper](https://openaccess.thecvf.com/content/CVPR2023/html/Raistrick_Infinite_Photorealistic_Worlds_Using_Procedural_Generation_CVPR_2023_paper.html) · [Project](https://infinigen.cs.princeton.edu/) |
-| [Code2Games](#paper-2610.05033) | 2026 | arXiv preprint | Playable worlds | Scene-gameplay representations and engine logic | Blender worlds and Unreal Engine 5 | Compilation diagnostics, runtime feedback, and playtests | [Paper](https://arxiv.org/abs/2610.05033) · [Code](https://github.com/AIGeeksGroup/Code2Games) |
-| [DreamGarden](#paper-2410.01791) | 2025 | CHI | Playable worlds | Game-environment development plans and code | Unreal Engine | Hierarchical planning, specialist modules, and designer feedback | [Paper](https://doi.org/10.1145/3706598.3714233) |
-| [AW-0](#paper-2610.30136) | 2026 | arXiv preprint | World action models | Code-slice plans coupled to predicted video and robot actions | Mixture-of-transformers; optional perception/control primitive execution | Joint code-video-action generation; optional hybrid execution; no online learning | [Paper](https://arxiv.org/abs/2610.30136) · [Code](https://github.com/ZhuoyangLiu2005/agentic-wam) · [Project](https://agentic-wam.github.io/) |
-| [ASPIRE](#paper-2607.00272) | 2026 | arXiv preprint | Agent mechanisms (background) | Robot control programs and reusable skills | Robot and simulation execution engine | Multimodal execution traces, repair, and search | [Paper](https://arxiv.org/abs/2607.00272) · [Code](https://github.com/NVlabs/ASPIRE) |
-| [CodeAct](#paper-2402.01030) | 2024 | ICML | Agent mechanisms (background) | Executable tool-use actions | Python interpreter | Interpreter observations and multi-turn revision | [Paper](https://proceedings.mlr.press/v235/wang24h.html) · [Code](https://github.com/xingyaoww/code-act) |
-| [Eureka](#paper-2310.12931) | 2024 | ICLR | Agent mechanisms (background) | Reward functions for policy learning | Reinforcement-learning training environments | Evolutionary reward-code search using RL outcomes | [Paper](https://proceedings.iclr.cc/paper_files/paper/2024/hash/70c26937fbf3d4600b69a129031b66ec-Abstract-Conference.html) |
-| [Voyager](#paper-2305.16291) | 2024 | TMLR | Agent mechanisms (background) | Executable Minecraft skills | Minecraft | Environment feedback, errors, and self-verification | [Paper](https://openreview.net/forum?id=Mn3Lzp1sMQ) · [Code](https://github.com/MineDojo/Voyager) |
-| [ProgPrompt](#paper-2209.11302) | 2023 | ICRA | Agent mechanisms (background) | Program-structured robot task plans | VirtualHome and physical robot tasks | Situated action/object specifications; prompt constraints | [Paper](https://doi.org/10.1109/ICRA48891.2023.10161317) |
-| [Code as Policies](#paper-2209.07753) | 2023 | ICRA | Agent mechanisms (background) | Robot policy programs | Python and robot perception/control APIs | Perception-driven control; hierarchical code generation | [Paper](https://doi.org/10.1109/ICRA48891.2023.10160591) |
+| Method | Venue | Representation | Mechanism | Links |
+| --- | --- | --- | --- | --- |
+| [PatchWorld](#programmatic-dynamics-and-planning) | arXiv 2026 | Belief state | Counterexample repair | [Paper](https://arxiv.org/abs/2605.30880) |
+| [OneLife](#programmatic-dynamics-and-planning) | ICLR 2026 | Probabilistic rules | Unguided exploration | [Paper](https://openreview.net/forum?id=UQ36IrVCw2) |
+| [Code-as-World](#programmatic-dynamics-and-planning) | arXiv 2026 | Physics programs | Error localization | [Paper](https://arxiv.org/abs/2608.27549) |
+| [PSALM](#programmatic-dynamics-and-planning) | NAACL 2025 | Action rules | Execution feedback | [Paper](https://doi.org/10.18653/v1/2025.naacl-long.440) |
+| [TheoryCoder](#programmatic-dynamics-and-planning) | TMLR 2025 | Hierarchical dynamics | Bilevel planning | [Paper](https://openreview.net/forum?id=m9V4JHLJrD) |
+| [PoE-World](#programmatic-dynamics-and-planning) | NeurIPS 2025 | Programmatic experts | Product of experts | [Paper](https://doi.org/10.52202/085713-0896) |
+| [WorldCoder](#programmatic-dynamics-and-planning) | NeurIPS 2024 | Transition and reward rules | Online planning | [Paper](https://doi.org/10.52202/079017-2243) |
+| [GIF-MCTS](#programmatic-dynamics-and-planning) | NeurIPS 2024 | Environment code | Tree search | [Paper](https://doi.org/10.52202/079017-1933) |
+| [LLM-DM](#programmatic-dynamics-and-planning) | NeurIPS 2023 | PDDL domains | Validator and human feedback | [Paper](https://doi.org/10.52202/075280-3459) · [Code](https://github.com/GuanSuns/LLMs-World-Models-for-Planning) · [Project](https://guansuns.github.io/pages/llm-dm/) |
+| [Code World Model](#persistent-and-generative-worlds) | arXiv 2026 | Persistent state | Proxy rendering | [Paper](https://arxiv.org/abs/2608.25927) · [Code](https://github.com/buaacyw/code-world-model) |
+| [Programmable World Model](#persistent-and-generative-worlds) | arXiv 2026 | Entity rules | State-guided rendering | [Paper](https://arxiv.org/abs/2609.10540) |
+| [CoDeR](#persistent-and-generative-worlds) | arXiv 2026 | Executable rules | Diffusion rendering | [Paper](https://arxiv.org/abs/2609.26458) |
+| [Code2World (GUI)](#code-based-gui-world-models) | arXiv 2026 | Next-screen HTML | Render feedback | [Paper](https://arxiv.org/abs/2602.09856) · [Code](https://github.com/AMAP-ML/Code2World) · [Project](https://amap-ml.github.io/Code2World/) |
+| [AppDeltaWorld](#code-based-gui-world-models) | arXiv 2026 | UI code edits | App structure retrieval | [Paper](https://arxiv.org/abs/2608.05891) |
+| [Code2Worlds](#executable-3d-and-4d-world-construction) | ICML 2026 | 4D scene programs | Render feedback | [Paper](https://proceedings.mlr.press/v306/zhang26gk.html) · [Code](https://github.com/AIGeeksGroup/Code2Worlds) |
+| [Code2Worlds-2](#executable-3d-and-4d-world-construction) | arXiv 2026 | Physics-based scenes | Simulation-guided refinement | [Paper](https://arxiv.org/abs/2610.17651) · [Code](https://github.com/AIGeeksGroup/Code2Worlds-2) |
+| [Code2RSI](#executable-3d-and-4d-world-construction) | arXiv 2026 | Scene code and harness | Cross-task revision | [Paper](https://arxiv.org/abs/2611.40749) |
+| [Holodeck](#executable-3d-and-4d-world-construction) | CVPR 2024 | Spatial constraints | Constraint solving | [Paper](https://doi.org/10.1109/cvpr52733.2024.01536) |
+| [Code2Games](#playable-worlds-and-game-generation) | arXiv 2026 | Gameplay rules | Compilation and playtests | [Paper](https://arxiv.org/abs/2610.05033) · [Code](https://github.com/AIGeeksGroup/Code2Games) |
+| [GameNGen](#playable-worlds-and-game-generation) | ICLR 2025 | Video frames | Action conditioning | [Paper](https://openreview.net/forum?id=P8pqeEkn1H) |
 
----
+### Agent Harnesses and Interaction
+
+| Method | Venue | Representation | Mechanism | Links |
+| --- | --- | --- | --- | --- |
+| [HarnessWAM](#world-models-and-action-execution) | arXiv 2026 | Task dependencies | Progress checks | [Paper](https://arxiv.org/abs/2608.09516) |
+| [VoxPoser](#world-models-and-action-execution) | CoRL 2023 | 3D value maps | Trajectory planning | [Paper](https://proceedings.mlr.press/v229/huang23b.html) |
+| [ASPIRE](#agent-interfaces-and-reusable-skills) | arXiv 2026 | Robot skills | Trace-based repair | [Paper](https://arxiv.org/abs/2607.00272) · [Code](https://github.com/NVlabs/ASPIRE) |
+| [Uni-Skill](#agent-interfaces-and-reusable-skills) | ICRA 2026 | Skill library | On-demand synthesis | [Paper](https://doi.org/10.1109/ICRA57385.2026.11697397) |
+| [FlowEvo](#agent-interfaces-and-reusable-skills) | COLM 2026 | Workflows and skills | Skill extraction | [Paper](https://openreview.net/forum?id=hU2N7IIkcE) |
+| [SkillSmith](#agent-interfaces-and-reusable-skills) | arXiv 2026 | Skills and tools | Joint revision | [Paper](https://arxiv.org/abs/2606.01314) |
+| [CodeMem](#agent-interfaces-and-reusable-skills) | arXiv 2025 | Procedural memory | Workflow reuse | [Paper](https://arxiv.org/abs/2512.15813) |
+| [SkillWeaver](#agent-interfaces-and-reusable-skills) | arXiv 2025 | Web APIs | Repeated practice | [Paper](https://arxiv.org/abs/2504.07079) |
+| [CodeAct](#agent-interfaces-and-reusable-skills) | ICML 2024 | Python actions | Interpreter feedback | [Paper](https://proceedings.mlr.press/v235/wang24h.html) · [Code](https://github.com/xingyaoww/code-act) |
+| [Voyager](#agent-interfaces-and-reusable-skills) | TMLR 2024 | Skill library | Environment feedback | [Paper](https://openreview.net/forum?id=ehfRiF0R3a) · [Code](https://github.com/MineDojo/Voyager) |
+| [Code as Policies](#agent-interfaces-and-reusable-skills) | ICRA 2023 | Robot policies | Perception calls | [Paper](https://doi.org/10.1109/icra48891.2023.10160591) |
+| [ProgPrompt](#agent-interfaces-and-reusable-skills) | ICRA 2023 | Programmatic plans | Action constraints | [Paper](https://doi.org/10.1109/ICRA48891.2023.10161317) |
+| [HarnessFix](#observation-verification-and-recovery) | arXiv 2026 | Failure traces | Fault localization | [Paper](https://arxiv.org/abs/2606.06324) |
+| [VASO](#observation-verification-and-recovery) | arXiv 2026 | Skill contracts | Temporal verification | [Paper](https://arxiv.org/abs/2606.05395) |
+| [RegenHarness](#observation-verification-and-recovery) | arXiv 2026 | State checks | Regression testing | [Paper](https://arxiv.org/abs/2609.27612) |
+| [AgentDevel](#observation-verification-and-recovery) | arXiv 2026 | Agent versions | Regression tracking | [Paper](https://arxiv.org/abs/2601.04620) |
+| [AriGraph](#observation-verification-and-recovery) | IJCAI 2025 | Knowledge graph | Event retrieval | [Paper](https://doi.org/10.24963/IJCAI.2025/2) |
+| [Reflexion](#observation-verification-and-recovery) | NeurIPS 2023 | Verbal memory | Self-reflection | [Paper](https://doi.org/10.52202/075280-0377) |
+
+### Self-Improvement and Co-Evolution
+
+| Method | Venue | Representation | Mechanism | Links |
+| --- | --- | --- | --- | --- |
+| [WorldEvolver](#world-model-and-policy-improvement) | Findings of EMNLP 2026 | Memory corrections | Confidence filtering | [Paper](https://doi.org/10.18653/2026.findings-emnlp.2221) |
+| [CoMAP](#world-model-and-policy-improvement) | EMNLP 2026 | World model and policy | Joint updates | [Paper](https://doi.org/10.18653/2026.emnlp-main.1200) |
+| [RSI-Anything](#world-model-and-policy-improvement) | arXiv 2026 | World model | Action and data selection | [Paper](https://arxiv.org/abs/2610.13912) |
+| [SHAPER](#harness-and-agent-revision) | arXiv 2026 | Skills and context | Context revision | [Paper](https://arxiv.org/abs/2608.11350) |
+| [Self-Harness](#harness-and-agent-revision) | arXiv 2026 | Harness code | Regression testing | [Paper](https://arxiv.org/abs/2606.09498) |
+| [RRSI](#harness-and-agent-revision) | arXiv 2026 | Harness updates | Regularization | [Paper](https://arxiv.org/abs/2609.24972) |
+| [DarwinX](#harness-and-agent-revision) | arXiv 2026 | Harness variants | Evolutionary search | [Paper](https://arxiv.org/abs/2608.07545) |
+| [DGM](#harness-and-agent-revision) | ICLR 2026 | Agent archive | Evolutionary search | [Paper](https://openreview.net/forum?id=pUpzQZTvGY) |
+| [Hyperagents](#recursive-self-improvement) | arXiv 2026 | Agent and meta-agent | Joint revision | [Paper](https://arxiv.org/abs/2603.19461) |
+| [STOP](#recursive-self-improvement) | COLM 2024 | Optimizer code | Recursive optimization | [Paper](https://openreview.net/forum?id=46Zgqo4QIU) |
 
 ## Methods by Category
 
 <a id="programmatic-dynamics-and-planning"></a>
 
-### Programmatic Dynamics and Planning
+<details>
+<summary><strong>Programmatic Dynamics and Planning</strong> (9)</summary>
 
-Constructing and refining symbolic action models or executable transition, reward, belief-state, and physical-mechanism programs, and using them for prediction and planning.
+- **PatchWorld** — [Repairing belief updates from offline traces](https://arxiv.org/abs/2605.30880 "PatchWorld: Gradient-Free Optimization of Executable World Models for Agent Environments") · Jiaxin Bai et al. (2026)
+- **OneLife** — [Learning stochastic rules through exploration](https://openreview.net/forum?id=UQ36IrVCw2 "One Life to Learn: Inferring Symbolic World Models for Stochastic Environments from Unguided Exploration") · Zaid Khan et al. (2026)
+- **Code-as-World** — [Executable models for physical reasoning](https://arxiv.org/abs/2608.27549 "Code as Worlds: Agentic Discovery of Executable World Representations for Physical Reasoning") · Hanyang Wang et al. (2026)
+- **PSALM** — [Learning action semantics for planning](https://doi.org/10.18653/v1/2025.naacl-long.440 "Language Models Can Infer Action Semantics for Symbolic Planners from Environment Feedback") · Wang Bill Zhu et al. (2025)
+- **TheoryCoder** — [World models for bilevel planning](https://openreview.net/forum?id=m9V4JHLJrD "Synthesizing world models for bilevel planning") · Zergham Ahmed et al. (2025)
+- **PoE-World** — [Combining dynamics models for planning](https://doi.org/10.52202/085713-0896 "PoE-World: Compositional World Modeling with Products of Programmatic Experts") · Top Piriyakulkij et al. (2025)
+- **WorldCoder** — [Learning world rules through interaction](https://doi.org/10.52202/079017-2243 "WorldCoder, a Model-Based LLM Agent: Building World Models by Writing Code and Interacting with the Environment") · Hao Tang et al. (2024)
+- **GIF-MCTS** — [Program repair with Monte Carlo tree search](https://doi.org/10.52202/079017-1933 "Generating Code World Models with Large Language Models Guided by Monte Carlo Tree Search") · Nicola Dainese et al. (2024)
+- **LLM-DM** — [Building domain models for task planning](https://doi.org/10.52202/075280-3459 "Leveraging Pre-trained Large Language Models to Construct and Utilize World Models for Model-based Task Planning") · Lin Guan et al. (2023)
 
-<a id="paper-2510.12088"></a>
-
-- **OneLife** — One Life to Learn: Inferring Symbolic World Models for Stochastic Environments from Unguided Exploration (ICLR, 2026). [Paper](https://proceedings.iclr.cc/paper_files/paper/2026/hash/a24d08f2eecc6c96f4a0ad37a74ddeca-Abstract-Conference.html)
-
-<a id="paper-2505.10819"></a>
-
-- **PoE-World** — PoE-World: Compositional World Modeling with Products of Programmatic Experts (NeurIPS, 2025). [Paper](https://proceedings.nips.cc/paper_files/paper/2025/hash/262dd62fd1bbb30d6a6b4d578f5e65ff-Abstract-Conference.html)
-
-<a id="paper-2025.naacl-long.440"></a>
-
-- **PSALM** — Language Models Can Infer Action Semantics for Symbolic Planners from Environment Feedback (NAACL, 2025). [Paper](https://aclanthology.org/2025.naacl-long.440/)
-
-<a id="paper-2503.20124"></a>
-
-- **TheoryCoder** — Synthesizing world models for bilevel planning (TMLR, 2025). [Paper](https://openreview.net/forum?id=m9V4JHLJrD)
-
-<a id="paper-2405.15383"></a>
-
-- **GIF-MCTS** — Generating Code World Models with Large Language Models Guided by Monte Carlo Tree Search (NeurIPS, 2024). [Paper](https://proceedings.neurips.cc/paper_files/paper/2024/hash/6f479ea488e0908ac8b1b37b27fd134c-Abstract.html)
-
-<a id="paper-2402.12275"></a>
-
-- **WorldCoder** — WorldCoder, a Model-Based LLM Agent: Building World Models by Writing Code and Interacting with the Environment (NeurIPS, 2024). [Paper](https://proceedings.neurips.cc/paper_files/paper/2024/hash/820c61a0cd419163ccbd2c33b268816e-Abstract-Conference.html)
-
-<a id="paper-2305.14909"></a>
-
-- **LLM-DM** — Leveraging Pre-trained Large Language Models to Construct and Utilize World Models for Model-based Task Planning (NeurIPS, 2023). [Paper](https://papers.neurips.cc/paper_files/paper/2023/hash/f9f54762cbb4fe4dbffdd4f792c31221-Abstract-Conference.html) · [Code](https://github.com/GuanSuns/LLMs-Domain-Models) · [Project](https://guansuns.github.io/pages/llm-dm/)
+</details>
 
 <a id="persistent-and-generative-worlds"></a>
 
-### Persistent and Generative Worlds
+<details>
+<summary><strong>Persistent and Generative Worlds</strong> (3)</summary>
 
-Maintaining executable world state and rules while producing visual observations through rendering or video generation.
+- **Code World Model** — [Generating video from a persistent world state](https://arxiv.org/abs/2608.25927 "Code World Model: Coding Agent as World Brain") · Yiwen Chen et al. (2026)
+- **Programmable World Model** — [Controlling video with entity states](https://arxiv.org/abs/2609.10540 "Programmable World Model") · Zheng-Hui Huang et al. (2026)
+- **CoDeR** — [Combining code execution with video diffusion](https://arxiv.org/abs/2609.26458 "Code Plans, Diffusion Renders: Open-Ended Generative World Modeling") · Zixun Fang et al. (2026)
 
-<a id="paper-2609.26458"></a>
-
-- **CoDeR** — Code Plans, Diffusion Renders: Open-Ended Generative World Modeling (arXiv preprint, 2026). [Paper](https://arxiv.org/abs/2609.26458)
-
-<a id="paper-2609.10540"></a>
-
-- **Programmable World Model** — Programmable World Model (arXiv preprint, 2026). [Paper](https://arxiv.org/abs/2609.10540)
-
-<a id="paper-2608.25927"></a>
-
-- **CWM** — Code World Model: Coding Agent as World Brain (arXiv preprint, 2026). [Paper](https://arxiv.org/abs/2608.25927) · [Code](https://github.com/buaacyw/code-world-model)
+</details>
 
 <a id="code-based-gui-world-models"></a>
 
-### Code-Based GUI World Models
+<details>
+<summary><strong>Code-Based GUI World Models</strong> (2)</summary>
 
-Predicting action-conditioned interface transitions through renderable code. These are virtual-environment world models.
+- **Code2World (GUI)** — [Predicting the next screen with HTML](https://arxiv.org/abs/2602.09856 "Code2World: A GUI World Model via Renderable Code Generation") · Yuhao Zheng et al. (2026)
+- **AppDeltaWorld** — [Predicting mobile UI changes](https://arxiv.org/abs/2608.05891 "AppDeltaWorld: Transition-Grounded Delta Code World Model for Mobile GUI Agents") · Weikai Xu et al. (2026)
 
-<a id="paper-2602.09856"></a>
-
-- **Code2World (GUI)** — Code2World: A GUI World Model via Renderable Code Generation (arXiv preprint, 2026). [Paper](https://arxiv.org/abs/2602.09856) · [Code](https://github.com/AMAP-ML/Code2World) · [Project](https://amap-ml.github.io/Code2World/)
+</details>
 
 <a id="executable-3d-and-4d-world-construction"></a>
 
-### Executable 3D and 4D World Construction
+<details>
+<summary><strong>Executable 3D and 4D World Construction</strong> (4)</summary>
 
-Programmatic assets, inverse graphics, scene editing, dynamic-world construction, and simulator-ready environments. Infinigen and Infinigen Indoors are procedural-generation foundations; their rules are authored rather than learned by coding agents.
+- **Code2Worlds** — [Generating 4D worlds with code](https://proceedings.mlr.press/v306/zhang26gk.html "Code2Worlds: Empowering Coding LLMs for 4D World Generation") · Yi Zhang et al. (2026)
+- **Code2Worlds-2** — [Building and refining simulation-ready scenes](https://arxiv.org/abs/2610.17651 "Code2Worlds-2: Physically Plausible Agent Harness for Embodied World Simulation") · Haoyu Zhang et al. (2026)
+- **Code2RSI** — [Improving scene construction across tasks](https://arxiv.org/abs/2611.40749 "Code2RSI: Towards Recursive Self-Improvement for Real-to-Sim Code World Models") · Jingyu Hu et al. (2026)
+- **Holodeck** — [Building 3D environments from text](https://doi.org/10.1109/cvpr52733.2024.01536 "Holodeck: Language Guided Generation of 3D Embodied AI Environments") · Yue Yang et al. (2024)
 
-<a id="paper-2610.17651"></a>
-
-- **Code2Worlds-2** — Code2Worlds-2: Physically Plausible Agent Harness for Embodied World Simulation (arXiv preprint, 2026). [Paper](https://arxiv.org/abs/2610.17651) · [Code](https://github.com/AIGeeksGroup/Code2Worlds-2)
-
-<a id="paper-2602.11757"></a>
-
-- **Code2Worlds** — Code2Worlds: Empowering Coding LLMs for 4D World Generation (ICML, 2026). [Paper](https://proceedings.mlr.press/v306/zhang26gk.html) · [Code](https://github.com/AIGeeksGroup/Code2Worlds)
-
-<a id="paper-2602.09153"></a>
-
-- **SceneSmith** — SceneSmith: Agentic Generation of Simulation-Ready Indoor Scenes (ICML, 2026). [Paper](https://proceedings.mlr.press/v306/pfaff26a.html)
-
-<a id="paper-2601.11109"></a>
-
-- **VIGA** — Vision-as-Inverse-Graphics Agent via Interleaved Multimodal Reasoning (ECCV, 2026). [Paper](https://eccv.ecva.net/virtual/2026/poster/3599)
-
-<a id="paper-2408.02211"></a>
-
-- **SceneMotifCoder** — SceneMotifCoder: Example-Driven Visual Program Learning for Generating 3D Object Arrangements (3DV, 2025). [Paper](https://doi.org/10.1109/3DV66043.2025.00022) · [Code](https://github.com/3dlg-hcvc/smc) · [Project](https://3dlg-hcvc.github.io/smc/)
-
-<a id="paper-2311.01455"></a>
-
-- **RoboGen** — RoboGen: Towards Unleashing Infinite Data for Automated Robot Learning via Generative Simulation (ICML, 2024). [Paper](https://proceedings.mlr.press/v235/wang24cc.html) · [Code](https://github.com/Genesis-Embodied-AI/RoboGen) · [Project](https://robogen-ai.github.io/)
-
-<a id="paper-2312.09067"></a>
-
-- **Holodeck** — Holodeck: Language Guided Generation of 3D Embodied AI Environments (CVPR, 2024). [Paper](https://openaccess.thecvf.com/content/CVPR2024/html/Yang_Holodeck_Language_Guided_Generation_of_3D_Embodied_AI_Environments_CVPR_2024_paper.html)
-
-<a id="paper-Raistrick_Infinigen_Indoors_Photorealistic_Indoor_Scenes_using_Procedural_Generation_CVPR_2024_paper.html"></a>
-
-- **Infinigen Indoors** — Infinigen Indoors: Photorealistic Indoor Scenes using Procedural Generation (CVPR, 2024). [Paper](https://openaccess.thecvf.com/content/CVPR2024/html/Raistrick_Infinigen_Indoors_Photorealistic_Indoor_Scenes_using_Procedural_Generation_CVPR_2024_paper.html) · [Project](https://infinigen.cs.princeton.edu/)
-
-<a id="paper-2404.17672"></a>
-
-- **BlenderAlchemy** — BlenderAlchemy: Editing 3D Graphics with Vision-Language Models (ECCV, 2024). [Paper](https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/12578_ECCV_2024_paper.php) · [Code](https://github.com/ianhuang0630/BlenderAlchemyOfficial)
-
-<a id="paper-2403.01248"></a>
-
-- **SceneCraft** — SceneCraft: An LLM Agent for Synthesizing 3D Scenes as Blender Code (ICML, 2024). [Paper](https://proceedings.mlr.press/v235/hu24g.html)
-
-<a id="paper-2310.12945"></a>
-
-- **3D-GPT** — 3D-GPT: Procedural 3D Modeling with Large Language Models (3DV, 2025). [Paper](https://openreview.net/forum?id=n04Dbq4Y8J)
-
-<a id="paper-Raistrick_Infinite_Photorealistic_Worlds_Using_Procedural_Generation_CVPR_2023_paper.html"></a>
-
-- **Infinigen** — Infinite Photorealistic Worlds Using Procedural Generation (CVPR, 2023). [Paper](https://openaccess.thecvf.com/content/CVPR2023/html/Raistrick_Infinite_Photorealistic_Worlds_Using_Procedural_Generation_CVPR_2023_paper.html) · [Project](https://infinigen.cs.princeton.edu/)
+</details>
 
 <a id="playable-worlds-and-game-generation"></a>
 
-### Playable Worlds and Game Generation
+<details>
+<summary><strong>Playable Worlds and Game Generation</strong> (2)</summary>
 
-Constructing runnable environments with gameplay state, rules, interactions, and engine integration.
+- **Code2Games** — [Generating playable worlds with code](https://arxiv.org/abs/2610.05033 "Code2Games: Enabling Coding Agents for Gaming World Generation") · Wei Wu et al. (2026)
+- **GameNGen** — [Real-time game simulation with diffusion](https://openreview.net/forum?id=P8pqeEkn1H "Diffusion Models Are Real-Time Game Engines") · Dani Valevski et al. (2025)
 
-<a id="paper-2610.05033"></a>
+</details>
 
-- **Code2Games** — Code2Games: Enabling Coding Agents for Gaming World Generation (arXiv preprint, 2026). [Paper](https://arxiv.org/abs/2610.05033) · [Code](https://github.com/AIGeeksGroup/Code2Games)
+<a id="world-models-and-action-execution"></a>
 
-<a id="paper-2410.01791"></a>
+<details>
+<summary><strong>World Models and Action Execution</strong> (2)</summary>
 
-- **DreamGarden** — DreamGarden: A Designer Assistant for Growing Games from a Single Prompt (CHI, 2025). [Paper](https://doi.org/10.1145/3706598.3714233)
+- **HarnessWAM** — [Choosing when to act, observe or replan](https://arxiv.org/abs/2608.09516 "HarnessWAM: Bridging Prediction and Deliberation in World Action Models") · Zhaopeng Gu et al. (2026)
+- **VoxPoser** — [Mapping language to robot motion](https://proceedings.mlr.press/v229/huang23b.html "VoxPoser: Composable 3D Value Maps for Robotic Manipulation with Language Models") · Wenlong Huang et al. (2023)
 
-<a id="world-action-models-with-code"></a>
-
-### World Action Models with Code
-
-Coupling code-based planning or reusable programs with predicted observations and robot actions.
-
-<a id="paper-2610.30136"></a>
-
-- **AW-0** — Agentic World Action Models (arXiv preprint, 2026). [Paper](https://arxiv.org/abs/2610.30136) · [Code](https://github.com/ZhuoyangLiu2005/agentic-wam) · [Project](https://agentic-wam.github.io/)
+</details>
 
 <a id="agent-interfaces-and-reusable-skills"></a>
 
-### Agent Interfaces and Reusable Skills
+<details>
+<summary><strong>Agent Interfaces and Reusable Skills</strong> (10)</summary>
 
-Background on code actions, policy programs, repair, rewards, skill reuse, and orchestration that supports world interaction.
+- **ASPIRE** — [Finding and repairing robot skills](https://arxiv.org/abs/2607.00272 "ASPIRE: Agentic /Skills Discovery for Robotics") · Runyu Lu et al. (2026)
+- **Uni-Skill** — [Expanding robot skills for new tasks](https://doi.org/10.1109/ICRA57385.2026.11697397 "Uni-Skill: Building Self-Evolving Skill Repository for Generalizable Robotic Manipulation") · Senwei Xie et al. (2026)
+- **FlowEvo** — [Learning reusable skills from successful runs](https://openreview.net/forum?id=hU2N7IIkcE "FlowEvo: Self-Evolving Agents through the Co-Evolution of Workflows and Executable Skills") · Zeyu Ren et al. (2026)
+- **SkillSmith** — [Updating skills alongside their tools](https://arxiv.org/abs/2606.01314 "SkillSmith: Co-Evolving Skills and Tools for Self-Improving Agent Systems") · Yangbo Wei et al. (2026)
+- **CodeMem** — [Reusing workflows stored as code](https://arxiv.org/abs/2512.15813 "CodeMem: Architecting Reproducible Agents via Dynamic MCP and Procedural Memory") · Nishant Gaurav et al. (2025)
+- **SkillWeaver** — [Turning web interactions into reusable APIs](https://arxiv.org/abs/2504.07079 "SkillWeaver: Web Agents can Self-Improve by Discovering and Honing Skills") · Boyuan Zheng et al. (2025)
+- **CodeAct** — [Using executable code as agent actions](https://proceedings.mlr.press/v235/wang24h.html "Executable Code Actions Elicit Better LLM Agents") · Xingyao Wang et al. (2024)
+- **Voyager** — [Acquiring and reusing skills in Minecraft](https://openreview.net/forum?id=ehfRiF0R3a "Voyager: An Open-Ended Embodied Agent with Large Language Models") · Guanzhi Wang et al. (2024)
+- **Code as Policies** — [Writing robot control programs from language](https://doi.org/10.1109/icra48891.2023.10160591 "Code as Policies: Language Model Programs for Embodied Control") · Jacky Liang et al. (2023)
+- **ProgPrompt** — [Planning with available objects and actions](https://doi.org/10.1109/ICRA48891.2023.10161317 "ProgPrompt: Generating Situated Robot Task Plans using Large Language Models") · Ishika Singh et al. (2023)
 
-<a id="paper-2607.00272"></a>
+</details>
 
-- **ASPIRE** — ASPIRE: Agentic /Skills Discovery for Robotics (arXiv preprint, 2026). [Paper](https://arxiv.org/abs/2607.00272) · [Code](https://github.com/NVlabs/ASPIRE)
+<a id="observation-verification-and-recovery"></a>
 
-<a id="paper-2402.01030"></a>
+<details>
+<summary><strong>Observation, Verification and Recovery</strong> (6)</summary>
 
-- **CodeAct** — Executable Code Actions Elicit Better LLM Agents (ICML, 2024). [Paper](https://proceedings.mlr.press/v235/wang24h.html) · [Code](https://github.com/xingyaoww/code-act)
+- **HarnessFix** — [Diagnosing harness faults from failed runs](https://arxiv.org/abs/2606.06324 "From Failed Trajectories to Reliable LLM Agents: Diagnosing and Repairing Harness Flaws") · Mengzhuo Chen et al. (2026)
+- **VASO** — [Verifying skill behavior against specifications](https://arxiv.org/abs/2606.05395 "VASO: Formally Verifiable Self-Evolving Skills for Physical AI Agents") · Yunhao Yang et al. (2026)
+- **RegenHarness** — [Testing robot harness updates before release](https://arxiv.org/abs/2609.27612 "RegenHarness: A Robot Agent Harness with Evidence-Gated Recursive Self-Improvement") · Kailin Wang et al. (2026)
+- **AgentDevel** — [Tracking failures across agent releases](https://arxiv.org/abs/2601.04620 "AgentDevel: Reframing Self-Evolving LLM Agents as Release Engineering") · Di Zhang (2026)
+- **AriGraph** — [Linking world knowledge to past events](https://doi.org/10.24963/IJCAI.2025/2 "AriGraph: Learning Knowledge Graph World Models with Episodic Memory for LLM Agents") · Petr Anokhin et al. (2025)
+- **Reflexion** — [Reusing feedback without weight updates](https://doi.org/10.52202/075280-0377 "Reflexion: Language Agents with Verbal Reinforcement Learning") · Noah Shinn et al. (2023)
 
-<a id="paper-2310.12931"></a>
+</details>
 
-- **Eureka** — Eureka: Human-Level Reward Design via Coding Large Language Models (ICLR, 2024). [Paper](https://proceedings.iclr.cc/paper_files/paper/2024/hash/70c26937fbf3d4600b69a129031b66ec-Abstract-Conference.html)
+<a id="world-model-and-policy-improvement"></a>
 
-<a id="paper-2305.16291"></a>
+<details>
+<summary><strong>World Model and Policy Improvement</strong> (3)</summary>
 
-- **Voyager** — Voyager: An Open-Ended Embodied Agent with Large Language Models (TMLR, 2024). [Paper](https://openreview.net/forum?id=Mn3Lzp1sMQ) · [Code](https://github.com/MineDojo/Voyager)
+- **WorldEvolver** — [Correcting world knowledge for planning](https://doi.org/10.18653/2026.findings-emnlp.2221 "Self-Evolving World Models for LLM Agent Planning") · Xuan Zhang et al. (2026)
+- **CoMAP** — [Improving a world model and policy together](https://doi.org/10.18653/2026.emnlp-main.1200 "CoMAP: Co-Evolving World Models and Agent Policies for LLM Agents") · Youwei Liu et al. (2026)
+- **RSI-Anything** — [Selecting actions and training data with world models](https://arxiv.org/abs/2610.13912 "RSI-Anything: Unlocking Recursive Self-Improvement with World Models") · Taoyong Cui et al. (2026)
 
-<a id="paper-2209.11302"></a>
+</details>
 
-- **ProgPrompt** — ProgPrompt: Generating Situated Robot Task Plans using Large Language Models (ICRA, 2023). [Paper](https://doi.org/10.1109/ICRA48891.2023.10161317)
+<a id="harness-and-agent-revision"></a>
 
-<a id="paper-2209.07753"></a>
+<details>
+<summary><strong>Harness and Agent Revision</strong> (5)</summary>
 
-- **Code as Policies** — Code as Policies: Language Model Programs for Embodied Control (ICRA, 2023). [Paper](https://doi.org/10.1109/ICRA48891.2023.10160591)
+- **SHAPER** — [Revising skills and how agents use history](https://arxiv.org/abs/2608.11350 "Self-Evolving Embodied Agents via Skill-Harness Evolution") · Peidong Wang et al. (2026)
+- **Self-Harness** — [Revising the harness after recurring failures](https://arxiv.org/abs/2606.09498 "Self-Harness: Harnesses That Improve Themselves") · Hangfan Zhang et al. (2026)
+- **RRSI** — [Constraining recursive harness updates](https://arxiv.org/abs/2609.24972 "RRSI: Regularized Recursive Self-Improvement of Agent Harnesses") · Peng Xia et al. (2026)
+- **DarwinX** — [Selecting harness variants through regression tests](https://arxiv.org/abs/2608.07545 "DarwinX: Evolving Agent Harnesses Through Natural Selection") · Yifan Zhang et al. (2026)
+- **DGM** — [Evolving coding agents through self-modification](https://openreview.net/forum?id=pUpzQZTvGY "Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents") · Jenny Zhang et al. (2026)
+
+</details>
+
+<a id="recursive-self-improvement"></a>
+
+<details>
+<summary><strong>Recursive Self-Improvement</strong> (2)</summary>
+
+- **Hyperagents** — [Revising both the agent and its updater](https://arxiv.org/abs/2603.19461 "Hyperagents") · Jenny Zhang et al. (2026)
+- **STOP** — [An optimizer that rewrites itself](https://openreview.net/forum?id=46Zgqo4QIU "Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation") · Eric Zelikman et al. (2024)
+
+</details>
 
 ---
 
 ## Datasets
 
-Data and asset collections for programmatic world modeling, construction, simulation, reconstruction, and agent interaction. A corpus may also supply the cases for a benchmark.
-
-| Dataset | Type | Source venue | Contents | Primary usage | Sources |
-|---|---|---|---|---|---|
-| 4DCodeBench data | Dynamic-scene reference corpus | arXiv preprint | Real videos and synthetic scenes with time-varying geometry | Video-to-program dynamic-world reconstruction | [Paper](https://arxiv.org/abs/2610.03715) · [Real data](https://huggingface.co/datasets/4DCodeBench/Dataset-Real-World) · [Synthetic data](https://huggingface.co/datasets/4DCodeBench/Dataset-Synthetic) |
-| Code4D | Reference/evaluation corpus | ICML | Prompts and dynamic Blender scenes | Text-to-4D world construction | [Paper](https://proceedings.mlr.press/v306/zhang26gk.html) · [Resource](https://huggingface.co/datasets/AIGeeksGroup/Code4D) |
-| GameCode4D | Reference/evaluation corpus | arXiv preprint | Game prompts and available Blender gameplay worlds | Scene-gameplay generation | [Paper](https://arxiv.org/abs/2610.05033) · [Resource](https://huggingface.co/datasets/AIGeeksGroup/GameCode4D) |
-| Objaverse | 3D assets | CVPR | Annotated object models | Asset retrieval and scene composition | [Paper](https://openaccess.thecvf.com/content/CVPR2023/html/Deitke_Objaverse_A_Universe_of_Annotated_3D_Objects_CVPR_2023_paper.html) · [Resource](https://objaverse.allenai.org/) |
-| Objaverse-XL | 3D assets | NeurIPS Datasets and Benchmarks | Objects aggregated from diverse sources | Broader asset coverage for generation | [Paper](https://proceedings.neurips.cc/paper_files/paper/2023/hash/70364304877b5e767de4e9a2a511be0c-Abstract-Datasets_and_Benchmarks.html) · [Resource](https://huggingface.co/datasets/allenai/objaverse-xl) |
-| PartNet-Mobility | Articulated assets | CVPR | Part-level mobility and simulatable objects | Articulation and interactive-scene construction | [Paper](https://openaccess.thecvf.com/content_CVPR_2020/html/Xiang_SAPIEN_A_SimulAted_Part-Based_Interactive_ENvironment_CVPR_2020_paper.html) · [Resource](https://huggingface.co/datasets/sapien-sim/PartNetMobility) |
-| SimCode4D | Reference/evaluation corpus | arXiv preprint | Case index, authoring scenes, and links to runtime worlds | Embodied simulation development and evaluation | [Paper](https://arxiv.org/abs/2610.17651) · [Resource](https://huggingface.co/datasets/AIGeeksGroup/SimCode4D) |
-| CodeActInstruct | Training trajectories | ICML | Multi-turn code actions and observations | Training executable-action agents | [Paper](https://proceedings.mlr.press/v235/wang24h.html) · [Resource](https://huggingface.co/datasets/xingyaoww/code-act) |
-
----
+| Dataset | Venue | Contents | Data |
+| --- | --- | --- | --- |
+| [4DCodeBench](https://arxiv.org/abs/2610.03715)<br>Ruihong Shen et al. | arXiv 2026 | Real videos and synthetic scenes | [Real data](https://huggingface.co/datasets/4DCodeBench/Dataset-Real-World) · [Synthetic data](https://huggingface.co/datasets/4DCodeBench/Dataset-Synthetic) |
+| [Code4D](https://proceedings.mlr.press/v306/zhang26gk.html)<br>Yi Zhang et al. | ICML 2026 | Prompts and 4D scenes | [Resource](https://huggingface.co/datasets/AIGeeksGroup/Code4D) |
+| [GameCode4D](https://arxiv.org/abs/2610.05033)<br>Wei Wu et al. | arXiv 2026 | Game prompts and Blender worlds | [Resource](https://huggingface.co/datasets/AIGeeksGroup/GameCode4D) |
+| [SimCode4D](https://arxiv.org/abs/2610.17651)<br>Haoyu Zhang et al. | arXiv 2026 | Editable and runnable scenes | [Resource](https://huggingface.co/datasets/AIGeeksGroup/SimCode4D) |
+| [CodeActInstruct](https://proceedings.mlr.press/v235/wang24h.html)<br>Xingyao Wang et al. | ICML 2024 | Code actions and observations | [Resource](https://huggingface.co/datasets/xingyaoww/code-act) |
 
 ## Benchmarks
 
-Tasks and evaluation protocols for world programs, reconstruction, simulation, gameplay, rendering fidelity, and related agent capabilities. Action and software-development benchmarks are identified as background evaluations.
-
-| Benchmark | Year | Venue | Task | Evaluation focus | Scope | Sources |
-|---|---|---|---|---|---|---|
-| 4DCodeBench | 2026 | arXiv preprint | Reconstruct video as executable geometry and dynamics | Perceptual fidelity; 2D dynamics; 2.5D geometry; 3D geometry and dynamics on synthetic scenes | 4D reconstruction | [Paper](https://arxiv.org/abs/2610.03715) · [Project](https://4dcodebench.com/) · [Code](https://github.com/4DCodeBench/4DCodeBench) |
-| BlenderBench | 2026 | ECCV | Visual-to-code reconstruction and editing | Reconstruction and editing accuracy | Graphics editing | [Paper](https://eccv.ecva.net/virtual/2026/poster/3599) |
-| BlenderGym | 2025 | CVPR | Code-based scene reconstruction/editing | Fixed start-goal scene comparisons | Graphics editing | [Paper](https://openaccess.thecvf.com/content/CVPR2025/html/Gu_BlenderGym_Benchmarking_Foundational_Model_Systems_for_Graphics_Editing_CVPR_2025_paper.html) |
-| Code4D | 2026 | ICML | Generate dynamic worlds from text | Scene quality and dynamic fidelity | 4D construction | [Paper](https://proceedings.mlr.press/v306/zhang26gk.html) · [Resource](https://huggingface.co/datasets/AIGeeksGroup/Code4D) |
-| CombatStateBench | 2026 | arXiv preprint | Gameplay state and generated observations | Entity count and state consistency | Programmable worlds | [Paper](https://arxiv.org/abs/2609.10540) |
-| CWMB | 2024 | NeurIPS | Program synthesis and planning | Dynamics/program correctness and planning utility | World models | [Paper](https://proceedings.neurips.cc/paper_files/paper/2024/hash/6f479ea488e0908ac8b1b37b27fd134c-Abstract.html) |
-| GameCode4D | 2026 | arXiv preprint | World and gameplay construction | Visual quality, interaction, artifacts, and playability | Games | [Paper](https://arxiv.org/abs/2610.05033) · [Resource](https://huggingface.co/datasets/AIGeeksGroup/GameCode4D) |
-| SimCode4D | 2026 | arXiv preprint | Generate executable, interactable scenes | State-based task predicates and physical diagnostics | Embodied simulation | [Paper](https://arxiv.org/abs/2610.17651) · [Resource](https://github.com/AIGeeksGroup/Code2Worlds-2/tree/main/benchmark/simcode4d_unified) |
-| Text2World | 2025 | Findings of ACL | Text-to-PDDL generation | Execution-based symbolic-model criteria | World models | [Paper](https://aclanthology.org/2025.findings-acl.1337/) |
-| GameDevBench | 2026 | ICML | Multimodal source/asset development tasks | Task completion and visual-feedback comparisons | Background: Game development | [Paper](https://proceedings.mlr.press/v306/chi26a.html) |
-| LIBERO | 2023 | NeurIPS Datasets and Benchmarks | Lifelong robot manipulation | Task success and knowledge transfer | Background: Action/skills | [Paper](https://proceedings.neurips.cc/paper_files/paper/2023/hash/8c3c666820ea055a77726d66fc7d447f-Abstract-Datasets_and_Benchmarks.html) |
-
-Published results should be read with their task split, model, execution/retry budget, evaluator, and resource version. Appearance, physical validity, behavior, and planning utility measure different properties.
-
----
+| Benchmark | Venue | Task | Focus |
+| --- | --- | --- | --- |
+| [4DCodeBench](https://arxiv.org/abs/2610.03715)<br>Ruihong Shen et al.<br>[Project](https://4dcodebench.com/) · [Code](https://github.com/4DCodeBench/4DCodeBench) | arXiv 2026 | 4D reconstruction | Geometry, motion, appearance |
+| [BlenderBench](https://doi.org/10.1007/978-3-032-37464-6_30)<br>Shaofeng Yin et al. | ECCV 2026 | Image to code | Reconstruction and editing accuracy |
+| [BlenderGym](https://doi.org/10.1109/cvpr52734.2025.01731)<br>Yunqi Gu et al. | CVPR 2025 | Scene editing | Target scene match |
+| [Code4D](https://proceedings.mlr.press/v306/zhang26gk.html)<br>Yi Zhang et al.<br>[Resource](https://huggingface.co/datasets/AIGeeksGroup/Code4D) | ICML 2026 | Text to 4D | Scene and motion fidelity |
+| [CombatStateBench](https://arxiv.org/abs/2609.10540)<br>Zheng-Hui Huang et al. | arXiv 2026 | Game state and visuals | Entity count and state consistency |
+| [CWMB](https://doi.org/10.52202/079017-1933)<br>Nicola Dainese et al. | NeurIPS 2024 | Model synthesis | Correctness and planning utility |
+| [GameCode4D](https://arxiv.org/abs/2610.05033)<br>Wei Wu et al.<br>[Resource](https://huggingface.co/datasets/AIGeeksGroup/GameCode4D) | arXiv 2026 | Game generation | Visual quality and playability |
+| [SimCode4D](https://arxiv.org/abs/2610.17651)<br>Haoyu Zhang et al.<br>[Resource](https://github.com/AIGeeksGroup/Code2Worlds-2/tree/main/benchmark/simcode4d_unified) | arXiv 2026 | Scene simulation | Task success and physical validity |
+| [Text2World](https://doi.org/10.18653/v1/2025.findings-acl.1337)<br>Mengkang Hu et al. | Findings of ACL 2025 | Text to PDDL | Execution correctness |
+| [GameDevBench](https://proceedings.mlr.press/v306/chi26a.html)<br>Wayne Chi et al. | ICML 2026 | Game development | Task completion and visual feedback |
+| [LIBERO](https://doi.org/10.52202/075280-1939)<br>Bo Liu et al. | NeurIPS D&B 2023 | Lifelong robot learning | Task success and transfer |
 
 ## Related Surveys
 
-Surveys covering world models, scene generation, and adjacent code-agent or multimodal-code research.
-
-| Survey | Year | Venue | Scope |
-|---|---|---|---|
-| [Geometry-Consistent Video World Models: A Survey](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7420018) · [Project](https://github.com/AIGeeksGroup/Awesome-GC-VWM) | 2026 | SSRN preprint | Geometric consistency, spatial memory, persistent state, and capability-specific evaluation in video world models. |
-| [3D Scene Generation: A Survey](https://doi.org/10.1007/s11263-026-02999-6) | 2026 | IJCV | Procedural, neural, image-based, and video-based approaches to scene generation. |
+| Survey | Authors | Venue |
+| --- | --- | --- |
+| [Agentic World Modeling](https://arxiv.org/abs/2604.22748 "Agentic World Modeling: Foundations, Capabilities, Laws, and Beyond") | Meng Chu et al. | arXiv 2026 |
+| [Code as Agent Harness](https://arxiv.org/abs/2605.18747) | Xuying Ning et al. | arXiv 2026 |
+| [A Survey of Self-Evolving Agents](https://openreview.net/forum?id=CTr3bovS5F "A Survey of Self-Evolving Agents: What, When, How, and Where to Evolve on the Path to Artificial Super Intelligence") | Huan-ang Gao et al. | TMLR 2026 |
+| [Video Generation Meets Agent Harness](https://arxiv.org/abs/2610.40191 "Video Generation Meets Agent Harness: Agentic Video Generation, Agentic World Modeling and Recursive Self-Improvement") | Liaoyuan Fan et al. | arXiv 2026 |
+| [Geometry-Consistent Video World Models](https://doi.org/10.2139/ssrn.7420018 "Geometry-Consistent Video World Models: A Survey") · [Project](https://github.com/AIGeeksGroup/Awesome-GC-VWM) | Zida Yang et al. | SSRN 2026 |
+| [3D Scene Generation](https://doi.org/10.1007/s11263-026-02999-6 "3D Scene Generation: A Survey") | Haozhe Xie et al. | IJCV 2026 |
+| [Understanding World or Predicting Future?](https://doi.org/10.1145/3746449 "Understanding World or Predicting Future? A Comprehensive Survey of World Models") | Jingtao Ding et al. | ACM Computing Surveys 2025 |
 
 ---
 
 ## Citation
 
-Please cite the original papers when using their methods, datasets, or benchmarks. Publication links are provided in the lists above.
-
----
+```bibtex
+@misc{code2anything2026,
+  author = {Xu, Ziyang and Wu, Wei and Zhang, Zeyu and Timofte, Radu and Tang, Hao},
+  title  = {{Code2Anything}: Agent Harness and World Model Co-Evolution},
+  year   = {2026},
+  url    = {https://aigeeksgroup.github.io/Code2Anything/}
+}
+```
 
 ## Contributing
 
-Suggestions are welcome. Include the paper title, primary source, official code or project link when available, proposed category, and a short explanation of its connection to code-centered world modeling.
-
-Cite the original publications when using their methods, datasets, or evaluation protocols.
+Open an issue or pull request with the title, primary source, proposed category and any code or dataset links.
