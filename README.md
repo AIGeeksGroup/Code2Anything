@@ -8,7 +8,7 @@
 <sup>∗</sup> Equal contribution · <sup>†</sup> Project lead · <sup>‡</sup> Corresponding author [bjdxtanghao@gmail.com](mailto:bjdxtanghao@gmail.com)
 
 
-![How a robot uses a failed attempt to open a drawer to revise its world model and agent harness](./assets/figures/fig01-overview.png)
+![How a robot uses a failed attempt to open a drawer to revise its world model and agent harness](https://github.com/user-attachments/assets/1d6b4d60-28cb-4c33-9d93-7c87dbdb63cf)
 
 ## Table of Contents
 
@@ -37,7 +37,7 @@
 | [Agent Harnesses and Interaction](#agent-harnesses-and-interaction) | How does an agent execute a plan, check the result and recover from errors? | [CodeAct](https://proceedings.mlr.press/v235/wang24h.html) · [Voyager](https://openreview.net/forum?id=ehfRiF0R3a) · [RegenHarness](https://arxiv.org/abs/2609.27612) |
 | [Self-Improvement and Co-Evolution](#self-improvement-and-co-evolution) | Which changes to the model or harness help on the next task? | [CoMAP](https://doi.org/10.18653/2026.emnlp-main.1200) · [Self-Harness](https://arxiv.org/abs/2606.09498) · [Code2RSI](https://arxiv.org/abs/2611.40749) |
 
-![Representative work on code-driven world models, agent harnesses and their improvement across interactions](./assets/figures/fig02-research-landscape.png)
+![Representative work on code-driven world models, agent harnesses and their improvement across interactions](https://github.com/user-attachments/assets/8dd25d73-00f2-4e18-b1ef-103f82140a2a)
 
 ## Taxonomy
 
