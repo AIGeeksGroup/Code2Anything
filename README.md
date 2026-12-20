@@ -311,7 +311,7 @@ This is the official repository for the paper:
 
 ```bibtex
 @misc{code2anything2026,
-  author = {Xu, Ziyang and Wu, Wei and Zhang, Zeyu and Timofte, Radu and Tang, Hao},
+  author = {Xu, Ziyang and Wu, Wei and Zhang, Zeyu and Shao, Ling and Tang, Hao},
   title  = {{Code2Anything}: Agent Harness and World Model Co-Evolution},
   year   = {2026},
   url    = {https://aigeeksgroup.github.io/Code2Anything/}
