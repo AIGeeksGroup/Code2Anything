@@ -4,10 +4,8 @@ This is the official repository for the paper:
 
 > Code2Anything: Agent Harness and World Model Co-Evolution
 >
-> Ziyang Xu<sup>1,∗</sup> · Wei Wu<sup>1,∗</sup> · Zeyu Zhang<sup>1,∗†</sup> · Radu Timofte<sup>2</sup> · Hao Tang<sup>1,‡</sup>
+> [Ziyang Xu](https://github.com/xzy-Zayn)<sup>∗</sup> · [Wei Wu](https://github.com/weiwu-7)<sup>∗</sup> · [Zeyu Zhang](https://steve-zeyu-zhang.github.io/)<sup>∗†</sup> · [Ling Shao](https://ling-shao.github.io/) · [Hao Tang](https://ha0tang.github.io/)<sup>‡</sup>
 >
-> <sup>1</sup>School of Computer Science, Peking University &nbsp; <sup>2</sup>Computer Vision Lab, University of Würzburg
-> 
 > <sup>∗</sup> Equal contribution · <sup>†</sup> Project lead · <sup>‡</sup> Corresponding author
 >
 > ### [Paper]() | [Website](https://aigeeksgroup.github.io/Code2Anything)
