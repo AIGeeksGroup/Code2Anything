@@ -12,6 +12,39 @@ This is the official repository for the paper:
 
 ![How a robot uses a failed attempt to open a drawer to revise its world model and agent harness](https://github.com/user-attachments/assets/1d6b4d60-28cb-4c33-9d93-7c87dbdb63cf)
 
+## Highlighted Works
+
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://aigeeksgroup.github.io/Code2Worlds/"><img src="assets/highlighted-works/code2worlds.webp" width="100%" alt="Code2Worlds demo"></a><br>
+      <a href="https://aigeeksgroup.github.io/Code2Worlds/"><b>Code2Worlds</b></a><br>
+      <sub>Empowering Coding LLMs for 4D World Generation</sub><br>
+      <code>ICML 2026</code>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://aigeeksgroup.github.io/Code2Worlds-2/"><img src="assets/highlighted-works/code2worlds-2.webp" width="100%" alt="Code2Worlds-2 demo"></a><br>
+      <a href="https://aigeeksgroup.github.io/Code2Worlds-2/"><b>Code2Worlds-2</b></a><br>
+      <sub>Physically Plausible Agent Harness for Embodied World Simulation</sub><br>
+      <code>Preprint</code>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://aigeeksgroup.github.io/Code2Games/"><img src="assets/highlighted-works/code2games.webp" width="100%" alt="Code2Games demo"></a><br>
+      <a href="https://aigeeksgroup.github.io/Code2Games/"><b>Code2Games</b></a><br>
+      <sub>Enabling Coding Agents for Gaming World Generation</sub><br>
+      <code>Preprint</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://aigeeksgroup.github.io/Code2RSI/"><img src="assets/highlighted-works/code2rsi.webp" width="100%" alt="Code2RSI demo"></a><br>
+      <a href="https://aigeeksgroup.github.io/Code2RSI/"><b>Code2RSI</b></a><br>
+      <sub>Towards Recursive Self-Improvement for Real-to-Sim Code World Models</sub><br>
+      <code>Preprint</code>
+    </td>
+  </tr>
+</table>
+
 ## Table of Contents
 
 - [Overview](#overview)
