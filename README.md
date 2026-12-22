@@ -8,7 +8,7 @@ This is the official repository for the paper:
 >
 > <sup>∗</sup> Equal contribution · <sup>†</sup> Project lead · <sup>‡</sup> Corresponding author
 >
-> ### [Paper]() | [Website](https://aigeeksgroup.github.io/Code2Anything)
+> ### [Paper](https://arxiv.org/abs/2612.32888) | [Website](https://aigeeksgroup.github.io/Code2Anything)
 
 ![How a robot uses a failed attempt to open a drawer to revise its world model and agent harness](https://github.com/user-attachments/assets/1d6b4d60-28cb-4c33-9d93-7c87dbdb63cf)
 
