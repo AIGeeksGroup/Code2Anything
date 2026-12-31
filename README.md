@@ -333,6 +333,7 @@ This is the official repository for the paper:
 | [Agentic World Modeling](https://arxiv.org/abs/2604.22748 "Agentic World Modeling: Foundations, Capabilities, Laws, and Beyond") | Meng Chu et al. | arXiv 2026 |
 | [Code as Agent Harness](https://arxiv.org/abs/2605.18747) | Xuying Ning et al. | arXiv 2026 |
 | [A Survey of Self-Evolving Agents](https://openreview.net/forum?id=CTr3bovS5F "A Survey of Self-Evolving Agents: What, When, How, and Where to Evolve on the Path to Artificial Super Intelligence") | Huan-ang Gao et al. | TMLR 2026 |
+| [Diving into Reliable Self-Evolving Agents](https://wkqdzkd.github.io/Awesome-Reliable-Self-Evolving-Agents/Diving_into_Reliable_Self-Evolving_Agents_A_Survey.pdf "Diving into Reliable Self-Evolving Agents: A Survey") · [Project](https://github.com/wkqdzkd/Awesome-Reliable-Self-Evolving-Agents) | Kaiqi Wang et al. | Preprints.org 2026 |
 | [Video Generation Meets Agent Harness](https://arxiv.org/abs/2610.40191 "Video Generation Meets Agent Harness: Agentic Video Generation, Agentic World Modeling and Recursive Self-Improvement") | Liaoyuan Fan et al. | arXiv 2026 |
 | [Geometry-Consistent Video World Models](https://doi.org/10.2139/ssrn.7420018 "Geometry-Consistent Video World Models: A Survey") · [Project](https://github.com/AIGeeksGroup/Awesome-GC-VWM) | Zida Yang et al. | SSRN 2026 |
 | [3D Scene Generation](https://doi.org/10.1007/s11263-026-02999-6 "3D Scene Generation: A Survey") | Haozhe Xie et al. | IJCV 2026 |
